@@ -90,6 +90,38 @@ The MP4 Probe contains basic utilites that can be used to parse metadata about a
 `muxjs.mp4.Transmuxer`
 
 Takes MPEG2-TS segments and transmuxes them into fmp4 segments.
+#### AnnexBTransmuxer (H.264 Elementary Stream to fMP4)
+
+`muxjs.mp4.AnnexBTransmuxer`
+
+Takes raw Annex B H.264 Access Units (one AU per push) and transmuxes them into fMP4 segments.
+
+Options:
+
+- `baseMediaDecodeTime` (number): initial decode time in 90kHz clock. Default `0`.
+- `keepOriginalTimestamps` (boolean): keep input PTS/DTS as-is. Default `false`.
+- `forceAccessUnitDelimiter` (boolean): prepend AUD if missing. Default `true`.
+
+Basic usage:
+
+```js
+const { AnnexBTransmuxer } = muxjs.mp4;
+const tm = new AnnexBTransmuxer({ baseMediaDecodeTime: 0 });
+
+tm.on('data', (segment) => {
+  const data = new Uint8Array(segment.initSegment.byteLength + segment.data.byteLength);
+  data.set(segment.initSegment, 0);
+  data.set(segment.data, segment.initSegment.byteLength);
+  sourceBuffer.appendBuffer(data);
+});
+
+// For each Access Unit (AU) in Annex B with known PTS/DTS (90kHz):
+tm.push({ data: annexBAccessUnitBytes, pts: pts90k, dts: dts90k });
+tm.flush();
+```
+
+Note: Your `data` should represent a full access unit and contain SPS/PPS periodically. If the AU does not start with an AUD NAL, an AUD will be auto-inserted by default.
+
 
 Options:
 
