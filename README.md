@@ -90,11 +90,11 @@ The MP4 Probe contains basic utilites that can be used to parse metadata about a
 `muxjs.mp4.Transmuxer`
 
 Takes MPEG2-TS segments and transmuxes them into fmp4 segments.
-#### AnnexBTransmuxer (H.264 Elementary Stream to fMP4)
+#### AnnexBTransmuxer (H.264/H.265 Elementary Stream to fMP4)
 
 `muxjs.mp4.AnnexBTransmuxer`
 
-Takes raw Annex B H.264 Access Units (one AU per push) and transmuxes them into fMP4 segments.
+Takes raw Annex B H.264 or H.265 (HEVC) Access Units (one AU per push) and transmuxes them into fMP4 segments. The transmuxer auto-detects the codec from the first NAL in each stream and packages video as `avc1/avcC` (H.264) or `hvc1/hvcC` (HEVC).
 
 Options:
 
@@ -120,7 +120,7 @@ tm.push({ data: annexBAccessUnitBytes, pts: pts90k, dts: dts90k });
 tm.flush();
 ```
 
-Note: Your `data` should represent a full access unit and contain SPS/PPS periodically. If the AU does not start with an AUD NAL, an AUD will be auto-inserted by default.
+Note: Your `data` should represent a full access unit and contain the necessary parameter sets periodically (SPS/PPS for AVC, VPS/SPS/PPS for HEVC). If the AU does not start with an AUD NAL, an AUD will be auto-inserted by default (AVC type 9, HEVC type 35). For MSE, ensure your SourceBuffer MIME matches the codec (e.g., `video/mp4; codecs="avc1.4d401f"` for H.264 or `video/mp4; codecs="hvc1.1.6.L93.B0"` for HEVC).
 
 
 Options:
